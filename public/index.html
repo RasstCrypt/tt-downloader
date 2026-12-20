@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="id">
 <head>
@@ -14,6 +13,37 @@
     <link href="/css/style.css" rel="stylesheet">
     <link rel="shortcut icon" href="/public/img/favicon.ico" type="image/x-icon">
 
+
+    <style>
+        /* Urban slate palette */
+        body { background: linear-gradient(135deg, #6B7C98, #7B7F8A) !important; color: #5E5653; }
+        .bg-white { background-color: #E9E6E7 !important; }
+        .bg-gray-50 { background-color: #ded9da !important; }
+        .bg-gray-100 { background-color: #d3cccb !important; }
+        .bg-indigo-50 { background-color: #e3ddd8 !important; }
+        .bg-indigo-100 { background-color: #d8ccc2 !important; }
+        .bg-indigo-500, .bg-indigo-600 { background-color: #6B7C98 !important; }
+        .hover\:bg-indigo-600:hover, .hover\:bg-indigo-700:hover { background-color: #5E5653 !important; }
+        .hover\:bg-indigo-50:hover { background-color: #e3ddd8 !important; }
+        .text-indigo-500, .text-indigo-600 { color: #6B7C98 !important; }
+        .text-gray-800, .text-gray-700 { color: #5E5653 !important; }
+        .text-gray-600, .text-gray-500 { color: #7B7F8A !important; }
+        .text-gray-400 { color: #AB978C !important; }
+        .border-gray-100, .border-gray-200 { border-color: #cfc8c7 !important; }
+        .border-indigo-200 { border-color: #AB978C !important; }
+        .hover\:border-purple-200:hover, .hover\:border-indigo-200:hover, .hover\:border-red-200:hover { border-color: #6B7C98 !important; }
+        #urlInput { background: #f2eff0; color: #5E5653; }
+        #urlInput::placeholder { color: #7B7F8A; }
+        #pasteBtn { background: #AB978C !important; color: #fff !important; }
+        #pasteBtn:hover { background: #5E5653 !important; }
+        header .text-gray-800 { color: #E9E6E7 !important; }
+        header .text-gray-600 { color: rgba(233,230,231,.75) !important; }
+        header .fa-cloud-download-alt { color: #E9E6E7 !important; }
+        .platform-card:hover { background-color: #e3ddd8 !important; }
+        .faq-toggle:hover { background: #e3ddd8 !important; }
+        .from-gray-50 { --tw-gradient-from: #E9E6E7; }
+        .to-gray-100 { --tw-gradient-to: #ded9da; }
+    </style>
 </head>
 <body class="bg-gradient-to-br from-gray-50 to-indigo-50 min-h-screen font-inter">
     <div class="container mx-auto px-4 py-4 sm:py-8 flex">
@@ -63,10 +93,9 @@
                                 <i class="fas fa-link text-gray-400"></i>
                             </div>
                             <input type="url" id="urlInput" 
-                                class="w-full pl-12 pr-20 py-3 sm:py-4 border border-gray-200 rounded-lg sm:rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-400 focus:border-transparent transition-all text-sm sm:text-base"
+                                class="w-full pl-12 pr-4 py-3 sm:py-4 border border-gray-200 rounded-lg sm:rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-400 focus:border-transparent transition-all text-sm sm:text-base"
                                 placeholder="Paste a TikTok, YouTube, Instagram link...">
-                                <button type="button" id="pasteBtn" class="absolute inset-y-0 right-2 my-auto h-8 px-3 text-xs font-semibold text-indigo-600 bg-indigo-50 hover:bg-indigo-100 rounded-lg transition-colors">Paste</button>
-                            </div>
+                        </div>
                         
                         <button onclick="downloadMedia()" 
                                 class="download-btn w-full sm:w-auto flex items-center justify-center gap-2 px-6 sm:px-8 py-3 sm:py-4 bg-indigo-500 text-white rounded-lg sm:rounded-xl hover:bg-indigo-600 transition-all transform hover:scale-105 focus:outline-none focus:ring-2 focus:ring-indigo-400 focus:ring-offset-2 text-sm sm:text-base">
@@ -439,25 +468,6 @@
         // function closePopupAd() {
         //     document.getElementById('popupAd').classList.add('hidden');
         // }
-    </script>
-        <script>
-        document.getElementById('pasteBtn').addEventListener('click', async () => {
-            const input = document.getElementById('urlInput');
-            const btn = document.getElementById('pasteBtn');
-            try {
-                const text = await navigator.clipboard.readText();
-                if (!text) throw new Error('clipboard kosong');
-                input.value = text.trim();
-            } catch (err) {
-                console.warn('paste gagal:', err);
-                input.focus();
-                btn.textContent = 'Ctrl+V';
-                setTimeout(() => btn.textContent = 'Paste', 2000);
-            }
-        });
-        document.getElementById('urlInput').addEventListener('keydown', (e) => {
-            if (e.key === 'Enter') downloadMedia();
-        });
     </script>
     <script src="/js/main.js"></script>
     <!-- <script type='text/javascript' src='//pl25833245.effectiveratecpm.com/84/9a/f2/849af22f11784ccbf03038c19f9f902a.js'></script> -->
