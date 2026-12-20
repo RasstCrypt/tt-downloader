@@ -43,6 +43,18 @@
         .faq-toggle:hover { background: #e3ddd8 !important; }
         .from-gray-50 { --tw-gradient-from: #E9E6E7; }
         .to-gray-100 { --tw-gradient-to: #ded9da; }
+        html, body { overflow-x: hidden; max-width: 100vw; }
+        #ad-banner-1 { overflow: hidden; }
+        #ad-banner-1 iframe { max-width: 100% !important; border: 0; }
+        /* Responsive ad slot */
+        #ad-banner-1 { width: 100%; max-width: 300px; height: 250px; }
+        #ad-banner-1 .ad-size::after { content: "300 x 250"; }
+        @media (min-width: 768px) {
+            #ad-banner-1 { max-width: 728px; height: 90px; }
+            #ad-banner-1 .ad-size::after { content: "728 x 90"; }
+        }
+
+
     </style>
 </head>
 <body class="bg-gradient-to-br from-gray-50 to-indigo-50 min-h-screen font-inter">
@@ -123,6 +135,16 @@
 
                         </div>
                     </div>
+                </div>
+
+                                <div class="flex flex-col items-center my-6 w-full">
+                    <span class="text-xs mb-1" style="color:rgba(233,230,231,.6)">Advertisement</span>
+                    <!-- Ad template: replace this box with the ad network code -->
+                    <div id="ad-banner-1" style="border:2px dashed rgba(233,230,231,.5);border-radius:12px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;color:rgba(233,230,231,.7)">
+                        <span style="font-size:14px;font-weight:600">Your Ad Here</span>
+                        <span class="ad-size" style="font-size:12px"></span>
+                    </div>
+                    <script type="text/javascript" src="//www.highperformanceformat.com/13c97f2f1e311d605e47a80cce75669b/invoke.js"></script>
                 </div>
 
                 <div class="bg-white rounded-xl sm:rounded-2xl shadow-lg sm:shadow-xl p-4 sm:p-8" data-aos="fade-up" data-aos-delay="100">
