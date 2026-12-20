@@ -2,6 +2,12 @@ const { execFile } = require('child_process');
 const fs = require('fs');
 const path = require('path');
 
+function potArgs() {
+    return process.env.POT_BASE_URL
+        ? ['--extractor-args', `youtubepot-bgutilhttp:base_url=${process.env.POT_BASE_URL}`]
+        : [];
+}
+
 function cookieArgs() {
     const p = process.env.YOUTUBE_COOKIES || path.join(__dirname, '..', '..', 'cookies.txt');
     return fs.existsSync(p) ? ['--cookies', p] : [];
@@ -17,7 +23,7 @@ class YouTubeDownloader {
     async download() {
         try {
             const { stdout } = await execFileAsync('yt-dlp', [
-                '--no-warnings', '--no-playlist', '--js-runtimes', 'node', ...cookieArgs(), '-j', this.url
+                '--no-warnings', '--no-playlist', '--js-runtimes', 'node', ...potArgs(), ...cookieArgs(), '-j', this.url
             ], { maxBuffer: 1024 * 1024 * 20, timeout: 60000 });
             const data = JSON.parse(stdout);
             const safeTitle = (data.title || 'youtube')

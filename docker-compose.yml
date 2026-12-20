@@ -1,0 +1,20 @@
+services:
+  app:
+    build: .
+    container_name: rast-tt
+    restart: unless-stopped
+    ports:
+      - "3921:3921"
+    environment:
+      - PORT=3921
+      - POT_BASE_URL=http://bgutil-provider:4416
+      - YOUTUBE_COOKIES=/app/cookies.txt
+    volumes:
+      - ./cookies.txt:/app/cookies.txt
+    depends_on:
+      - bgutil-provider
+
+  bgutil-provider:
+    image: brainicism/bgutil-ytdlp-pot-provider
+    container_name: bgutil-provider
+    restart: unless-stopped

@@ -11,6 +11,12 @@ const axios = require('axios');
 const downloader = require('./function/downloader');
 const SoundCloudDownloader = require('./function/file/soundcloud');
 
+function youtubePotArgs() {
+  return process.env.POT_BASE_URL
+    ? ['--extractor-args', `youtubepot-bgutilhttp:base_url=${process.env.POT_BASE_URL}`]
+    : [];
+}
+
 function youtubeCookieArgs() {
   const p = process.env.YOUTUBE_COOKIES || path.join(__dirname, 'cookies.txt');
   return fssync.existsSync(p) ? ['--cookies', p] : [];
@@ -138,6 +144,30 @@ app.post('/api/download', async (req, res) => {
   }
 });
 
+
+app.get('/api/thumbnail', async (req, res) => {
+  try {
+    const url = req.query.url;
+    if (!url) return res.status(400).end();
+    const host = new URL(url).hostname;
+    const allowed = /(cdninstagram\.com|fbcdn\.net|ytimg\.com|tiktokcdn|twimg\.com|vimeocdn\.com)$/i;
+    if (!allowed.test(host)) return res.status(403).end();
+    const response = await axios.get(url, {
+      responseType: 'arraybuffer',
+      timeout: 15000,
+      headers: {
+        'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36',
+        'Referer': 'https://www.instagram.com/'
+      }
+    });
+    res.set('Content-Type', response.headers['content-type'] || 'image/jpeg');
+    res.set('Cache-Control', 'public, max-age=3600');
+    return res.send(Buffer.from(response.data));
+  } catch (error) {
+    return res.status(502).end();
+  }
+});
+
 app.get('/api/download/:platform/:filename', async (req, res) => {
   let tempFilePath = null;
   try {
@@ -154,7 +184,7 @@ app.get('/api/download/:platform/:filename', async (req, res) => {
       return sendTempFile(res, tempFilePath, null, filename, 'audio/mpeg');
     }
 
-    if (platform === 'youtube') {
+    if (platform === 'youtube' || platform === 'generic') {
       tempFilePath = await createTempFile(filename);
       const outTemplate = tempFilePath.replace(/\.[^.]+$/, '') + '.%(ext)s';
       const isMp3 = format === 'mp3';
@@ -162,8 +192,8 @@ app.get('/api/download/:platform/:filename', async (req, res) => {
         ? format
         : 'bestvideo[vcodec^=avc1][height<=720]+bestaudio[ext=m4a]/best[height<=720]';
       const args = isMp3
-        ? ['--no-warnings','--no-playlist','--js-runtimes','node',...youtubeCookieArgs(),'-x','--audio-format','mp3','--audio-quality','192K','-o',outTemplate,fileUrl]
-        : ['--no-warnings','--no-playlist','--js-runtimes','node',...youtubeCookieArgs(),'-f',selector,'--merge-output-format','mp4','-o',outTemplate,fileUrl];
+        ? ['--no-warnings','--no-playlist','--js-runtimes','node',...youtubePotArgs(),...youtubeCookieArgs(),'-x','--audio-format','mp3','--audio-quality','192K','-o',outTemplate,fileUrl]
+        : ['--no-warnings','--no-playlist','--js-runtimes','node',...youtubePotArgs(),...youtubeCookieArgs(),'-f',selector,'--merge-output-format','mp4','-o',outTemplate,fileUrl];
       console.log('yt-dlp:', isMp3 ? 'mp3' : selector, fileUrl);
       await execFileAsync('yt-dlp', args, { maxBuffer: 1024*1024*20, timeout: 600000 });
       const dir = path.dirname(tempFilePath);

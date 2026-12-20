@@ -1,0 +1,6 @@
+node_modules
+temp
+.git
+cookies.txt
+.env
+*-old.js
