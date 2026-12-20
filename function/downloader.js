@@ -12,9 +12,9 @@ class Downloader {
         this.platformPatterns = {
             tiktok: /(?:https?:\/\/)?(?:www\.|vm\.|vt\.|m\.)?(?:tiktok\.com|douyin\.com|snaptik\.app|musicaldown\.com|tiktokcdn\.com)(?:\/.*)?/i,
             capcut: /(?:https?:\/\/)?(?:www\.|m\.)?(?:capcut\.com|capcutpro\.com)(?:\/.*)?/i,
-            xiaohongshu: /(?:https?:\/\/)?(?:www\.|m\.)?(?:xiaohongshu\.com|xhslink\.com|xhs\.cn)(?:\/.*)?/i,
-            threads: /(?:https?:\/\/)?(?:www\.|m\.)?threads\.net(?:\/.*)?/i,
-            soundcloud: /(?:https?:\/\/)?(?:www\.|m\.)?(?:soundcloud\.com|snd\.sc)(?:\/.*)?/i
+            xiaohongshu: /(?:https?:\/\/)?(?:www\.|m\.)?(?:xiaohongshu\.com|rednote\.com|xhslink\.(?:com|cn)|xhs\.cn)(?:\/.*)?/i,
+            threads: /(?:https?:\/\/)?(?:www\.|m\.)?threads\.(?:net|com)(?:\/.*)?/i,
+            soundcloud: /(?:https?:\/\/)?(?:www\.|m\.|on\.)?(?:soundcloud\.com|snd\.sc)(?:\/.*)?/i
         };
 
         this.downloaders = {

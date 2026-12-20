@@ -1,41 +1,25 @@
 const axios = require('axios');
 const cheerio = require('cheerio');
+const vm = require('vm');
 
 class XiaohongshuDownloader {
     constructor(url) {
         this.url = url;
     }
 
-    removeUnicode(jsonString) {
-        try {
-            const cleanJson = jsonString
-                .replace(/[\u0000-\u001F\u007F-\u009F]/g, "") 
-                .replace(/\\u/g, '')
-                .replace(/\\n/g, ' ')
-                .replace(/002F/g, "/")
-                .replace(/undefined/g, "null")
-                .replace(/\\r/g, ' ')
-                .replace(/\\t/g, ' ')
-                .replace(/\\f/g, ' ')
-                .replace(/\\b/g, ' ')
-                .replace(/\\\\/g, '\\')
-                .replace(/\\'/g, "'")
-                .replace(/\\"/g, '"')
-                .replace(/\s+/g, ' ')
-                .trim();
-
-            return cleanJson;
-        } catch (error) {
-            console.error('Error cleaning JSON:', error);
-            throw new Error('Gagal membersihkan JSON string');
-        }
+    fixUrl(url) {
+        if (!url) return url;
+        return url.startsWith('http://') ? 'https://' + url.slice(7) : url;
     }
 
-    fixImageUrl(url) {
-        if (url.startsWith('http://')) {
-            url = 'https://' + url.slice(7);
-        }
-        return url;
+    parseInitialState(scriptContent) {
+        // __INITIAL_STATE__ bukan JSON murni, isinya JS literal:
+        // ada undefined, new Set([]), dll. JSON.parse pasti gagal.
+        // Evaluasi di sandbox kosong, tanpa require/process.
+        const sandbox = { window: {} };
+        vm.createContext(sandbox);
+        vm.runInContext(scriptContent, sandbox, { timeout: 2000 });
+        return sandbox.window.__INITIAL_STATE__;
     }
 
     async download() {
@@ -48,14 +32,18 @@ class XiaohongshuDownloader {
                 'Cookie': 'webId=auto;'
             };
 
-            const response = await axios.get(this.url, { headers });
-            const html = response.data;
+            const response = await axios.get(this.url, {
+                headers,
+                timeout: 20000,
+                maxRedirects: 5
+            });
+            const html = typeof response.data === 'string' ? response.data : '';
             const $ = cheerio.load(html);
-            
+
             let scriptContent = '';
             $('script').each((i, elem) => {
                 const content = $(elem).html();
-                if (content && content.includes('window.__INITIAL_STATE__=')) {
+                if (content && content.includes('window.__INITIAL_STATE__')) {
                     scriptContent = content;
                 }
             });
@@ -64,36 +52,34 @@ class XiaohongshuDownloader {
                 throw new Error('Tidak dapat menemukan data konten');
             }
 
-            const jsonString = scriptContent.split('window.__INITIAL_STATE__=')[1].split(';')[0];
-            const cleanJsonString = this.removeUnicode(jsonString);
-            
-         //   console.log('Clean JSON String:', cleanJsonString.substring(0, 100) + '...'); // Debug
+            const data = this.parseInitialState(scriptContent);
+            const noteState = data && data.note;
+            const id = noteState && noteState.currentNoteId;
+            const detail = id && noteState.noteDetailMap && noteState.noteDetailMap[id];
+            const meta = detail && detail.note;
 
-            const data = JSON.parse(cleanJsonString);
-            
-            if (!data.note || !data.note.currentNoteId) {
-                throw new Error('Format data tidak valid');
+            if (!meta) {
+                throw new Error('Data note kosong, kemungkinan link butuh xsec_token dari tombol Share atau kena login wall');
             }
 
-            const id = data.note.currentNoteId;
-            const meta = data.note.noteDetailMap[id].note;
             const downloads = [];
-            
-            if (meta.video && meta.video.media && meta.video.media.stream && meta.video.media.stream.h264) {
+            const stream = meta.video && meta.video.media && meta.video.media.stream;
+            const h264 = stream && (stream.h264 || stream.H264);
+            if (h264 && h264.length && h264[0].masterUrl) {
                 downloads.push({
                     type: 'video',
-                    url: this.fixImageUrl(meta.video.media.stream.h264[0].masterUrl),
-                    filename: `xiaohongshu_video_${id}.mp4`,
-                    headers: headers
+                    url: this.fixUrl(h264[0].masterUrl),
+                    filename: `xiaohongshu_video_${id}.mp4`
                 });
-            } else if (meta.imageList && Array.isArray(meta.imageList)) {
+            }
+            if (Array.isArray(meta.imageList)) {
                 meta.imageList.forEach((img, index) => {
-                    if (img.urlDefault) {
+                    const imgUrl = img.urlDefault || img.urlPre || img.url;
+                    if (imgUrl) {
                         downloads.push({
                             type: 'image',
-                            url: this.fixImageUrl(img.urlDefault),
-                            filename: `xiaohongshu_image_${id}_${index + 1}.jpg`,
-                            headers: headers
+                            url: this.fixUrl(imgUrl),
+                            filename: `xiaohongshu_image_${id}_${index + 1}.jpg`
                         });
                     }
                 });
@@ -105,14 +91,16 @@ class XiaohongshuDownloader {
 
             return {
                 platform: 'xiaohongshu',
-                downloads: downloads
+                title: meta.title || meta.desc || '',
+                author: meta.user ? {
+                    name: meta.user.nickname || '',
+                    username: meta.user.userId || '',
+                    avatarUrl: meta.user.avatar || ''
+                } : undefined,
+                downloads
             };
-
         } catch (error) {
-            console.error('Xiaohongshu Download Error:', error);
-            if (error.response) {
-                console.error('Response Error:', error.response.data);
-            }
+            console.error('Xiaohongshu Download Error:', error.message);
             throw new Error('Gagal mengunduh dari Xiaohongshu: ' + error.message);
         }
     }

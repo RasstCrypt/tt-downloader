@@ -14,12 +14,12 @@ class ThreadsDownloader {
     async download() {
         try {
             // url check, 1x
-            if (!this.url.match(/threads\.net/gi)) {
+            if (!this.url.match(/threads\.(net|com)/gi)) {
                 throw new Error('URL Threads tidak valid');
             }
 
             const apiResponse = await axios.get(`https://api.threadsphotodownloader.com/v2/media`, {
-                params: { url: this.url },
+                params: { url: this.url.replace('threads.com', 'threads.net') },
                 headers: {
                     'User-Agent': this.FAKE_AGENTS[Math.floor(Math.random() * this.FAKE_AGENTS.length)],
                     'Accept': '*/*',
