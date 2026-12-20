@@ -44,7 +44,7 @@ function generatePreviewHTML(data) {
     }
 
     return `
-        <div class="download-item">
+        <div class="download-item grid grid-cols-1 sm:grid-cols-2 gap-4">
             ${data.downloads.map((item, index) => generateSimpleMediaPreview(item, index, data.platform)).join('')}
         </div>
     `;
@@ -57,7 +57,7 @@ function generateSimpleMediaPreview(item, index, platform) {
     const safeFilename = item.filename.replace(/'/g, "\\'");
 
     let thumbnailUrl = '';
-    if (item.thumbnail) {
+    if (item.thumbnail && item.type !== 'audio') {
         thumbnailUrl = `
             <div class="relative bg-gray-100">
                 <img src="/api/thumbnail?url=${encodeURIComponent(item.thumbnail)}" class="w-full h-32 sm:h-48 object-cover rounded-t-xl" alt="preview">
@@ -69,7 +69,7 @@ function generateSimpleMediaPreview(item, index, platform) {
     } else if (item.type === 'video') {
         thumbnailUrl = `
             <div class="video-thumbnail relative bg-gray-100">
-                <video src="${safeUrl}" class="w-full h-32 sm:h-48 object-cover rounded-t-xl opacity-0" 
+                <video src="${safeUrl}#t=0.1" preload="metadata" muted playsinline class="w-full h-32 sm:h-48 object-cover rounded-t-xl opacity-0" 
                        onloadeddata="this.classList.remove('opacity-0')">
                 </video>
                 <div class="absolute inset-0 flex items-center justify-center">
@@ -82,19 +82,13 @@ function generateSimpleMediaPreview(item, index, platform) {
             <div class="relative bg-gray-100">
                 <img src="${safeUrl}" class="w-full h-32 sm:h-48 object-cover rounded-t-xl opacity-0" 
                      onload="this.classList.remove('opacity-0')"
-                     onerror="this.src='https://via.placeholder.com/400x300?text=Preview+Not+Available'">
-            </div>
-        `;
-    } else if (item.type === 'audio') {
-        thumbnailUrl = `
-            <div class="bg-gray-100 w-full h-32 sm:h-48 flex items-center justify-center rounded-t-xl">
-                <i class="fas fa-music text-4xl sm:text-5xl text-indigo-500"></i>
+                     onerror="this.parentElement.style.display='none'">
             </div>
         `;
     }
 
     return `
-        <div class="bg-white rounded-xl shadow-sm overflow-hidden mb-4 hover:shadow-lg transition-all duration-300 download-card">
+        <div class="bg-white rounded-xl shadow-sm overflow-hidden hover:shadow-lg border border-gray-100 transition-all duration-300 download-card">
             ${thumbnailUrl}
             <div class="p-4">
                 <div class="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-2 mb-4">
@@ -108,11 +102,12 @@ function generateSimpleMediaPreview(item, index, platform) {
                     </div>
                     <span class="text-xs text-gray-500">${getPlatformIcon(platform)}</span>
                 </div>
+                ${item.filename ? `<p class="text-xs text-gray-400 truncate mb-3" title="${item.filename.replace(/"/g, '&quot;')}">${item.filename.replace(/</g, '&lt;')}</p>` : ''}
 
                 <button onclick="downloadFile('${platform}', '${safeUrl}', '${safeFilename}', ${platform !== 'youtube' && platform !== 'generic' && item.filename && item.filename.toLowerCase().endsWith('.mp4')}, this, '${item.format || ''}')"
                         class="download-button w-full inline-flex items-center justify-center gap-2 px-4 py-3 bg-indigo-500 hover:bg-indigo-600 text-white rounded-lg text-sm font-medium transition-colors focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2">
                     <i class="fas fa-download"></i>
-                    <span>Download</span>
+                    <span>Download${item.quality ? ' ' + item.quality : ''}</span>
                 </button>
                 ${platform !== 'youtube' && platform !== 'generic' && item.filename && item.filename.toLowerCase().endsWith('.mp4') ? `
                 <button onclick="downloadFile('${platform}', '${safeUrl}', '${safeFilename}', false, this)"
@@ -139,9 +134,15 @@ function getPlatformIcon(platform) {
     const icons = {
         'tiktok': '<i class="fab fa-tiktok"></i> TikTok',
         'capcut': '<i class="fas fa-video"></i> CapCut',
-        'xiaohongshu': '<i class="fas fa-heart"></i> Xiaohongshu',
+        'xiaohongshu': '<i class="fas fa-heart"></i> RedNote',
         'threads': '<i class="fas fa-comment-dots"></i> Threads',
-        'soundcloud': '<i class="fab fa-soundcloud"></i> SoundCloud'
+        'soundcloud': '<i class="fab fa-soundcloud"></i> SoundCloud',
+        'youtube': '<i class="fab fa-youtube"></i> YouTube',
+        'instagram': '<i class="fab fa-instagram"></i> Instagram',
+        'facebook': '<i class="fab fa-facebook-f"></i> Facebook',
+        'twitter': '<i class="fab fa-x-twitter"></i> X',
+        'x': '<i class="fab fa-x-twitter"></i> X',
+        'generic': '<i class="fas fa-globe"></i> Web'
     };
     return icons[platform] || '<i class="fas fa-link"></i> Link';
 }
