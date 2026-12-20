@@ -60,7 +60,7 @@ function generateSimpleMediaPreview(item, index, platform) {
     if (item.thumbnail) {
         thumbnailUrl = `
             <div class="relative bg-gray-100">
-                <img src="${item.thumbnail}" class="w-full h-32 sm:h-48 object-cover rounded-t-xl" alt="preview">
+                <img src="/api/thumbnail?url=${encodeURIComponent(item.thumbnail)}" class="w-full h-32 sm:h-48 object-cover rounded-t-xl" alt="preview">
                 <div class="absolute inset-0 flex items-center justify-center">
                     <i class="fas fa-play-circle text-3xl sm:text-4xl text-white drop-shadow"></i>
                 </div>
@@ -109,12 +109,12 @@ function generateSimpleMediaPreview(item, index, platform) {
                     <span class="text-xs text-gray-500">${getPlatformIcon(platform)}</span>
                 </div>
 
-                <button onclick="downloadFile('${platform}', '${safeUrl}', '${safeFilename}', ${platform !== 'youtube' && item.filename && item.filename.toLowerCase().endsWith('.mp4')}, this, '${item.format || ''}')"
+                <button onclick="downloadFile('${platform}', '${safeUrl}', '${safeFilename}', ${platform !== 'youtube' && platform !== 'generic' && item.filename && item.filename.toLowerCase().endsWith('.mp4')}, this, '${item.format || ''}')"
                         class="download-button w-full inline-flex items-center justify-center gap-2 px-4 py-3 bg-indigo-500 hover:bg-indigo-600 text-white rounded-lg text-sm font-medium transition-colors focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2">
                     <i class="fas fa-download"></i>
                     <span>Download</span>
                 </button>
-                ${platform !== 'youtube' && item.filename && item.filename.toLowerCase().endsWith('.mp4') ? `
+                ${platform !== 'youtube' && platform !== 'generic' && item.filename && item.filename.toLowerCase().endsWith('.mp4') ? `
                 <button onclick="downloadFile('${platform}', '${safeUrl}', '${safeFilename}', false, this)"
                         class="download-button w-full inline-flex items-center justify-center gap-2 px-4 py-3 mt-2 bg-white hover:bg-indigo-50 text-indigo-600 border border-indigo-200 rounded-lg text-sm font-medium transition-colors focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2">
                     <i class="fas fa-play-circle"></i>

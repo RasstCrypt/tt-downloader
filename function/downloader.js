@@ -5,6 +5,7 @@ const XiaohongshuDownloader = require('./file/xiaohongshu');
 const ThreadsDownloader = require('./file/threads');
 const SoundcloudDownloader = require('./file/soundcloud');
 const YouTubeDownloader = require('./file/youtube');
+const GenericDownloader = require('./file/generic');
 // --------------------------------------
 
 
@@ -25,7 +26,8 @@ class Downloader {
             xiaohongshu: XiaohongshuDownloader,
             threads: ThreadsDownloader,
             soundcloud: SoundcloudDownloader,
-            youtube: YouTubeDownloader
+            youtube: YouTubeDownloader,
+            generic: GenericDownloader
         };
     }
 
@@ -38,7 +40,7 @@ class Downloader {
             }
         }
         
-        throw new Error('Platform tidak didukung');
+        return 'generic';
     }
 
     async download(url) {
