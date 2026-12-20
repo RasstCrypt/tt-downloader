@@ -1,2 +1,6 @@
 # Node.js
 node_modules/
+temp/
+cookies.txt
+.env
+*-old.js

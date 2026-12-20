@@ -57,7 +57,16 @@ function generateSimpleMediaPreview(item, index, platform) {
     const safeFilename = item.filename.replace(/'/g, "\\'");
 
     let thumbnailUrl = '';
-    if (item.type === 'video') {
+    if (item.thumbnail) {
+        thumbnailUrl = `
+            <div class="relative bg-gray-100">
+                <img src="${item.thumbnail}" class="w-full h-32 sm:h-48 object-cover rounded-t-xl" alt="preview">
+                <div class="absolute inset-0 flex items-center justify-center">
+                    <i class="fas fa-play-circle text-3xl sm:text-4xl text-white drop-shadow"></i>
+                </div>
+            </div>
+        `;
+    } else if (item.type === 'video') {
         thumbnailUrl = `
             <div class="video-thumbnail relative bg-gray-100">
                 <video src="${safeUrl}" class="w-full h-32 sm:h-48 object-cover rounded-t-xl opacity-0" 
@@ -100,12 +109,12 @@ function generateSimpleMediaPreview(item, index, platform) {
                     <span class="text-xs text-gray-500">${getPlatformIcon(platform)}</span>
                 </div>
 
-                <button onclick="downloadFile('${platform}', '${safeUrl}', '${safeFilename}', ${item.filename && item.filename.toLowerCase().endsWith('.mp4')}, this)"
+                <button onclick="downloadFile('${platform}', '${safeUrl}', '${safeFilename}', ${platform !== 'youtube' && item.filename && item.filename.toLowerCase().endsWith('.mp4')}, this, '${item.format || ''}')"
                         class="download-button w-full inline-flex items-center justify-center gap-2 px-4 py-3 bg-indigo-500 hover:bg-indigo-600 text-white rounded-lg text-sm font-medium transition-colors focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2">
                     <i class="fas fa-download"></i>
                     <span>Download</span>
                 </button>
-                ${item.filename && item.filename.toLowerCase().endsWith('.mp4') ? `
+                ${platform !== 'youtube' && item.filename && item.filename.toLowerCase().endsWith('.mp4') ? `
                 <button onclick="downloadFile('${platform}', '${safeUrl}', '${safeFilename}', false, this)"
                         class="download-button w-full inline-flex items-center justify-center gap-2 px-4 py-3 mt-2 bg-white hover:bg-indigo-50 text-indigo-600 border border-indigo-200 rounded-lg text-sm font-medium transition-colors focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2">
                     <i class="fas fa-play-circle"></i>
@@ -179,7 +188,7 @@ function showToast(message, type = 'info') {
 
 let isDownloading = false;
 
-async function downloadFile(platform, fileUrl, filename, compatible = false, btn = null) {
+async function downloadFile(platform, fileUrl, filename, compatible = false, btn = null, format = '') {
     if (isDownloading) return;
     
     const downloadBtn = btn || (typeof event !== 'undefined' ? event.target.closest('button') : null);
@@ -196,7 +205,7 @@ async function downloadFile(platform, fileUrl, filename, compatible = false, btn
 
         const encodedFileUrl = encodeURIComponent(fileUrl);
         const encodedFilename = encodeURIComponent(filename);
-        const downloadUrl = `/api/download/${platform}/${encodedFilename}?${compatible ? 'compatible=1&' : ''}fileUrl=${encodedFileUrl}`;
+        const downloadUrl = `/api/download/${platform}/${encodedFilename}?${compatible ? 'compatible=1&' : ''}${format ? 'format=' + encodeURIComponent(format) + '&' : ''}fileUrl=${encodedFileUrl}`;
 
         const response = await fetch(downloadUrl);
         

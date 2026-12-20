@@ -11,6 +11,11 @@ const axios = require('axios');
 const downloader = require('./function/downloader');
 const SoundCloudDownloader = require('./function/file/soundcloud');
 
+function youtubeCookieArgs() {
+  const p = process.env.YOUTUBE_COOKIES || path.join(__dirname, 'cookies.txt');
+  return fssync.existsSync(p) ? ['--cookies', p] : [];
+}
+
 const execFileAsync = promisify(execFile);
 const app = express();
 const PORT = process.env.PORT || 3921;
@@ -138,7 +143,7 @@ app.get('/api/download/:platform/:filename', async (req, res) => {
   try {
     const { platform } = req.params;
     const filename = safeFilename(req.params.filename);
-    const { fileUrl, compatible } = req.query;
+    const { fileUrl, compatible, format } = req.query;
     if (!fileUrl) return res.status(400).json({ error: 'File URL is required' });
 
     if (platform === 'soundcloud') {
@@ -147,6 +152,27 @@ app.get('/api/download/:platform/:filename', async (req, res) => {
       tempFilePath = await createTempFile(filename);
       await fs.writeFile(tempFilePath, audioBuffer);
       return sendTempFile(res, tempFilePath, null, filename, 'audio/mpeg');
+    }
+
+    if (platform === 'youtube') {
+      tempFilePath = await createTempFile(filename);
+      const outTemplate = tempFilePath.replace(/\.[^.]+$/, '') + '.%(ext)s';
+      const isMp3 = format === 'mp3';
+      const selector = /^[\w-]+(\+[\w-]+)?$/.test(format || '')
+        ? format
+        : 'bestvideo[vcodec^=avc1][height<=720]+bestaudio[ext=m4a]/best[height<=720]';
+      const args = isMp3
+        ? ['--no-warnings','--no-playlist','--js-runtimes','node',...youtubeCookieArgs(),'-x','--audio-format','mp3','--audio-quality','192K','-o',outTemplate,fileUrl]
+        : ['--no-warnings','--no-playlist','--js-runtimes','node',...youtubeCookieArgs(),'-f',selector,'--merge-output-format','mp4','-o',outTemplate,fileUrl];
+      console.log('yt-dlp:', isMp3 ? 'mp3' : selector, fileUrl);
+      await execFileAsync('yt-dlp', args, { maxBuffer: 1024*1024*20, timeout: 600000 });
+      const dir = path.dirname(tempFilePath);
+      const base = path.basename(tempFilePath).replace(/\.[^.]+$/, '');
+      const files = await fs.readdir(dir);
+      const produced = files.find(f => f.startsWith(base + '.') && !f.endsWith('.part'));
+      if (!produced) throw new Error('yt-dlp tidak menghasilkan file');
+      const producedPath = path.join(dir, produced);
+      return sendTempFile(res, producedPath, null, filename, isMp3 ? 'audio/mpeg' : 'video/mp4');
     }
 
     console.log('Downloading:', { platform, filename, compatible: compatible === '1' });

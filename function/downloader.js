@@ -4,6 +4,7 @@ const CapcutDownloader = require('./file/capcut');
 const XiaohongshuDownloader = require('./file/xiaohongshu');
 const ThreadsDownloader = require('./file/threads');
 const SoundcloudDownloader = require('./file/soundcloud');
+const YouTubeDownloader = require('./file/youtube');
 // --------------------------------------
 
 
@@ -14,7 +15,8 @@ class Downloader {
             capcut: /(?:https?:\/\/)?(?:www\.|m\.)?(?:capcut\.com|capcutpro\.com)(?:\/.*)?/i,
             xiaohongshu: /(?:https?:\/\/)?(?:www\.|m\.)?(?:xiaohongshu\.com|rednote\.com|xhslink\.(?:com|cn)|xhs\.cn)(?:\/.*)?/i,
             threads: /(?:https?:\/\/)?(?:www\.|m\.)?threads\.(?:net|com)(?:\/.*)?/i,
-            soundcloud: /(?:https?:\/\/)?(?:www\.|m\.|on\.)?(?:soundcloud\.com|snd\.sc)(?:\/.*)?/i
+            soundcloud: /(?:https?:\/\/)?(?:www\.|m\.|on\.)?(?:soundcloud\.com|snd\.sc)(?:\/.*)?/i,
+            youtube: /(?:https?:\/\/)?(?:www\.|m\.|music\.)?(?:youtube\.com|youtu\.be|youtube-nocookie\.com)(?:\/.*)?/i
         };
 
         this.downloaders = {
@@ -22,7 +24,8 @@ class Downloader {
             capcut: CapcutDownloader,
             xiaohongshu: XiaohongshuDownloader,
             threads: ThreadsDownloader,
-            soundcloud: SoundcloudDownloader
+            soundcloud: SoundcloudDownloader,
+            youtube: YouTubeDownloader
         };
     }
 
