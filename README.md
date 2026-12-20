@@ -89,7 +89,7 @@ docker image prune -f
 Sponsor
 If this project saved you some time, consider supporting it. Sponsorships go toward keeping a demo server online and fixing things when platforms change their rules again.
 
-[Sponsor on GitHub](https://github.com/sponsors/RasstCrypt)
+<iframe src="https://github.com/sponsors/RasstCrypt/button" title="Sponsor RasstCrypt" height="32" width="114" style="border: 0; border-radius: 6px;"></iframe>
 
 https://saweria.co/widgets/alert?streamKey=76e752ffe7ad0f83adc1f13d337be4e8
 
