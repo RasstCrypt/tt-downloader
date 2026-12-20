@@ -100,11 +100,19 @@ function generateSimpleMediaPreview(item, index, platform) {
                     <span class="text-xs text-gray-500">${getPlatformIcon(platform)}</span>
                 </div>
 
-                <button onclick="downloadFile('${platform}', '${safeUrl}', '${safeFilename}')" 
+                <button onclick="downloadFile('${platform}', '${safeUrl}', '${safeFilename}', ${item.filename && item.filename.toLowerCase().endsWith('.mp4')}, this)"
                         class="download-button w-full inline-flex items-center justify-center gap-2 px-4 py-3 bg-indigo-500 hover:bg-indigo-600 text-white rounded-lg text-sm font-medium transition-colors focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2">
                     <i class="fas fa-download"></i>
                     <span>Download</span>
                 </button>
+                ${item.filename && item.filename.toLowerCase().endsWith('.mp4') ? `
+                <button onclick="downloadFile('${platform}', '${safeUrl}', '${safeFilename}', false, this)"
+                        class="download-button w-full inline-flex items-center justify-center gap-2 px-4 py-3 mt-2 bg-white hover:bg-indigo-50 text-indigo-600 border border-indigo-200 rounded-lg text-sm font-medium transition-colors focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2">
+                    <i class="fas fa-play-circle"></i>
+                    <span>Download Original (HEVC)</span>
+                </button>
+                <p class="text-xs text-gray-400 mt-2 text-center">Tombol utama otomatis H.264 biar bisa di-play di mana aja. Original lebih kecil tapi mungkin butuh VLC</p>
+                ` : ''}
             </div>
         </div>
     `;
@@ -130,8 +138,8 @@ function getPlatformIcon(platform) {
 }
 
 function getFileIcon(type) {
+    if (type && type.startsWith('video')) return 'fa-video';
     switch (type) {
-        case 'video': return 'fa-video';
         case 'image': return 'fa-image';
         case 'audio': return 'fa-music';
         default: return 'fa-file';
@@ -139,7 +147,8 @@ function getFileIcon(type) {
 }
 
 function formatType(type) {
-    return type ? type.charAt(0).toUpperCase() + type.slice(1) : 'File';
+    if (!type) return 'File';
+    return type.replace(/_/g, ' ').replace(/\b\w/g, c => c.toUpperCase()).replace(/Hd\b/g, 'HD');
 }
 
 function showLoading(show = true) {
@@ -170,23 +179,24 @@ function showToast(message, type = 'info') {
 
 let isDownloading = false;
 
-async function downloadFile(platform, fileUrl, filename) {
+async function downloadFile(platform, fileUrl, filename, compatible = false, btn = null) {
     if (isDownloading) return;
     
-    const downloadBtn = event.target.closest('button');
+    const downloadBtn = btn || (typeof event !== 'undefined' ? event.target.closest('button') : null);
     if (!downloadBtn) return;
 
     try {
         isDownloading = true;
         downloadBtn.disabled = true;
+        if (!downloadBtn.dataset.originalHtml) downloadBtn.dataset.originalHtml = downloadBtn.innerHTML;
         downloadBtn.innerHTML = `
             <i class="fas fa-spinner fa-spin"></i>
-            <span>Downloading...</span>
+            <span>${compatible ? 'Converting...' : 'Downloading...'}</span>
         `;
 
         const encodedFileUrl = encodeURIComponent(fileUrl);
         const encodedFilename = encodeURIComponent(filename);
-        const downloadUrl = `/api/download/${platform}/${encodedFilename}?fileUrl=${encodedFileUrl}`;
+        const downloadUrl = `/api/download/${platform}/${encodedFilename}?${compatible ? 'compatible=1&' : ''}fileUrl=${encodedFileUrl}`;
 
         const response = await fetch(downloadUrl);
         
@@ -211,7 +221,7 @@ async function downloadFile(platform, fileUrl, filename) {
     } finally {
         isDownloading = false;
         downloadBtn.disabled = false;
-        downloadBtn.innerHTML = `
+        downloadBtn.innerHTML = downloadBtn.dataset.originalHtml || `
             <i class="fas fa-download"></i>
             <span>Download</span>
         `;
