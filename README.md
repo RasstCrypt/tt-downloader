@@ -91,7 +91,7 @@ If this project saved you some time, consider supporting it. Sponsorships go tow
 
 [![Sponsor on GitHub](https://img.shields.io/badge/Sponsor-GitHub%20Sponsors-ea4aaa?logo=githubsponsors&logoColor=white)](https://github.com/sponsors/RasstCrypt)
 
-https://saweria.co/widgets/alert?streamKey=76e752ffe7ad0f83adc1f13d337be4e8
+[![Saweria](https://img.shields.io/badge/Saweria-Support-f59e0b?logoColor=white)](https://saweria.co/rastcrypt)
 
 License
 Apache-2.0
